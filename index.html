@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Мопс на Сапсане — Кликер</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      background: #141e30;
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      overflow: hidden;
+    }
+
+    #game-container {
+      width: 100%;
+      max-width: 900px;
+      height: 100vh;
+      max-height: 560px;
+      background: #1e2a38;
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+      position: relative;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Верхняя панель статистики */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: rgba(15, 23, 34, 0.85);
+      backdrop-filter: blur(6px);
+      z-index: 10;
+      border-bottom: 1px solid rgba(255,255,255,0.1);
+    }
+
+    .stat-badge {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255,255,255,0.08);
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-weight: 700;
+      font-size: 15px;
+    }
+
+    .stat-badge span.val {
+      color: #f1c40f;
+      font-size: 17px;
+    }
+
+    /* Сцена SVG */
+    #scene-wrapper {
+      position: relative;
+      flex: 1;
+      width: 100%;
+      overflow: hidden;
+    }
+
+    svg#game-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Экраны поверх сцены */
+    .overlay-ui {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px;
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    .pointer-auto {
+      pointer-events: auto;
+    }
+
+    /* ЛОББИ */
+    #lobby-ui {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .lobby-header {
+      text-align: center;
+      text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+    }
+
+    .lobby-header h1 {
+      font-size: 28px;
+      letter-spacing: 1px;
+      color: #fff;
+    }
+
+    .lobby-header p {
+      font-size: 14px;
+      color: #d0e1f9;
+      margin-top: 4px;
+    }
+
+    .lobby-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+    }
+
+    #train-click-btn {
+      background: linear-gradient(135deg, #ff9f43, #ee5253);
+      border: none;
+      color: white;
+      font-size: 20px;
+      font-weight: 800;
+      padding: 16px 34px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(238, 82, 83, 0.45);
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    #train-click-btn:active {
+      transform: scale(0.93);
+      box-shadow: 0 3px 10px rgba(238, 82, 83, 0.4);
+    }
+
+    .lobby-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 12px;
+      background: rgba(15, 23, 34, 0.9);
+      padding: 14px;
+      border-radius: 16px;
+      border: 1px solid rgba(255,255,255,0.12);
+    }
+
+    .upgrade-card {
+      background: rgba(255,255,255,0.06);
+      border-radius: 12px;
+      padding: 10px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .upgrade-title {
+      font-size: 14px;
+      font-weight: 700;
+      color: #ecf0f1;
+    }
+
+    .upgrade-desc {
+      font-size: 12px;
+      color: #95a5a6;
+    }
+
+    .buy-btn {
+      background: #2ecc71;
+      color: #0b2e13;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.08s;
+    }
+
+    .buy-btn:disabled {
+      background: #576574;
+      color: #c8d6e5;
+      cursor: not-allowed;
+      opacity: 0.6;
+    }
+
+    .buy-btn:not(:disabled):active {
+      transform: scale(0.96);
+    }
+
+    #start-ride-btn {
+      background: linear-gradient(135deg, #1dd1a1, #10ac84);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 0 24px;
+      font-size: 18px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(16, 172, 132, 0.4);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    #start-ride-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* ЗАЕЗД (HUD) */
+    #ride-ui {
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+
+    .ride-top-hud {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 16px;
+    }
+
+    .speedometer {
+      background: rgba(15, 23, 34, 0.88);
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+      min-width: 170px;
+    }
+
+    .speedometer .label {
+      font-size: 12px;
+      color: #a4b0be;
+      text-transform: uppercase;
+    }
+
+    .speedometer .speed-val {
+      font-size: 32px;
+      font-weight: 900;
+      color: #ff6b6b;
+      line-height: 1.1;
+    }
+
+    .grip-panel {
+      flex: 1;
+      max-width: 360px;
+      background: rgba(15, 23, 34, 0.88);
+      padding: 12px 18px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,0.15);
+    }
+
+    .grip-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .grip-bar-bg {
+      width: 100%;
+      height: 18px;
+      background: #2f3542;
+      border-radius: 10px;
+      overflow: hidden;
+      padding: 2px;
+    }
+
+    .grip-bar-fill {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #ff4757, #ffa502, #2ed573);
+      border-radius: 8px;
+      transition: width 0.08s linear;
+    }
+
+    .ride-bottom-hint {
+      text-align: center;
+      margin-bottom: 10px;
+    }
+
+    #hold-click-btn {
+      background: rgba(255, 71, 87, 0.9);
+      border: 3px solid #fff;
+      color: #fff;
+      font-size: 18px;
+      font-weight: 900;
+      padding: 14px 32px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 8px 25px rgba(255, 71, 87, 0.5);
+    }
+
+    #hold-click-btn:active {
+      transform: scale(0.92);
+    }
+
+    /* МОДАЛКА РЕЗУЛЬТАТА ЗАЕЗДА */
+    #result-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(10, 15, 25, 0.82);
+      backdrop-filter: blur(5px);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 20;
+    }
+
+    .modal-card {
+      background: #1e272e;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 28px 36px;
+      text-align: center;
+      max-width: 400px;
+      width: 90%;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
+    }
+
+    .modal-card h2 {
+      font-size: 26px;
+      color: #ff6b6b;
+      margin-bottom: 10px;
+    }
+
+    .modal-stats {
+      margin: 18px 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 16px;
+    }
+
+    .modal-stats span {
+      color: #f1c40f;
+      font-weight: 800;
+    }
+
+    #back-lobby-btn {
+      background: #3498db;
+      color: #fff;
+      border: none;
+      padding: 14px 28px;
+      font-size: 16px;
+      font-weight: 800;
+      border-radius: 12px;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    /* Всплывающие цифры при клике */
+    .floating-text {
+      position: absolute;
+      font-weight: 900;
+      font-size: 20px;
+      color: #f1c40f;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+      pointer-events: none;
+      animation: floatUp 0.75s ease-out forwards;
+      z-index: 15;
+    }
+
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+    }
+
+    @media (max-width: 680px) {
+      .lobby-bottom {
+        grid-template-columns: 1fr;
+      }
+      #start-ride-btn {
+        padding: 14px;
+      }
+      #game-container {
+        border-radius: 0;
+        max-height: 100vh;
+      }
+    }
+  </style>
+</head>
+<body>
+
+<div id="game-container">
+  <!-- Верхняя панель -->
+  <div class="top-bar">
+    <div class="stat-badge">💪 Сила хватки: <span class="val" id="ui-strength">10</span></div>
+    <div class="stat-badge">🦴 Косточки: <span class="val" id="ui-coins">0</span></div>
+    <div class="stat-badge">🏆 Рекорд: <span class="val" id="ui-record">0 км/ч</span></div>
+  </div>
+
+  <!-- Векторная сцена -->
+  <div id="scene-wrapper">
+    <svg id="game-svg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#54a0ff"/>
+          <stop offset="100%" stop-color="#c8d6e5"/>
+        </linearGradient>
+      </defs>
+
+      <!-- Небо -->
+      <rect width="900" height="400" fill="url(#sky-grad)"/>
+
+      <!-- Облака -->
+      <g id="clouds-layer" fill="#ffffff" opacity="0.8">
+        <g class="cloud" data-x="150" data-speed="0.15">
+          <circle cx="0" cy="80" r="26"/><circle cx="28" cy="74" r="34"/><circle cx="62" cy="82" r="24"/>
+        </g>
+        <g class="cloud" data-x="550" data-speed="0.1">
+          <circle cx="0" cy="130" r="20"/><circle cx="22" cy="124" r="28"/><circle cx="50" cy="130" r="20"/>
+        </g>
+        <g class="cloud" data-x="820" data-speed="0.18">
+          <circle cx="0" cy="65" r="22"/><circle cx="25" cy="60" r="30"/><circle cx="55" cy="66" r="22"/>
+        </g>
+      </g>
+
+      <!-- Столбы ЛЭП (двигаются в JS) -->
+      <g id="poles-layer"></g>
+
+      <!-- Земля и ж/д полотно -->
