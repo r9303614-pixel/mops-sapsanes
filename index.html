@@ -38,35 +38,33 @@
       flex-direction: column;
     }
 
-    /* Верхняя панель статистики */
     .top-bar {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 12px 20px;
-      background: rgba(15, 23, 34, 0.85);
-      backdrop-filter: blur(6px);
+      padding: 10px 14px;
+      background: rgba(15, 23, 34, 0.9);
       z-index: 10;
       border-bottom: 1px solid rgba(255,255,255,0.1);
+      gap: 6px;
     }
 
     .stat-badge {
       display: flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
       background: rgba(255,255,255,0.08);
-      padding: 6px 14px;
-      border-radius: 20px;
+      padding: 6px 10px;
+      border-radius: 16px;
       font-weight: 700;
-      font-size: 15px;
+      font-size: 13px;
     }
 
     .stat-badge span.val {
       color: #f1c40f;
-      font-size: 17px;
+      font-size: 15px;
     }
 
-    /* Сцена SVG */
     #scene-wrapper {
       position: relative;
       flex: 1;
@@ -80,14 +78,13 @@
       display: block;
     }
 
-    /* Экраны поверх сцены */
     .overlay-ui {
       position: absolute;
       inset: 0;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      padding: 20px;
+      padding: 16px;
       pointer-events: none;
       z-index: 5;
     }
@@ -96,7 +93,6 @@
       pointer-events: auto;
     }
 
-    /* ЛОББИ */
     #lobby-ui {
       display: flex;
       flex-direction: column;
@@ -106,17 +102,16 @@
 
     .lobby-header {
       text-align: center;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.6);
+      text-shadow: 0 3px 10px rgba(0,0,0,0.7);
     }
 
     .lobby-header h1 {
-      font-size: 28px;
-      letter-spacing: 1px;
+      font-size: 24px;
       color: #fff;
     }
 
     .lobby-header p {
-      font-size: 14px;
+      font-size: 13px;
       color: #d0e1f9;
       margin-top: 4px;
     }
@@ -125,33 +120,32 @@
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 12px;
+      gap: 10px;
     }
 
     #train-click-btn {
       background: linear-gradient(135deg, #ff9f43, #ee5253);
       border: none;
       color: white;
-      font-size: 20px;
+      font-size: 18px;
       font-weight: 800;
-      padding: 16px 34px;
+      padding: 14px 28px;
       border-radius: 50px;
       cursor: pointer;
       box-shadow: 0 8px 20px rgba(238, 82, 83, 0.45);
-      transition: transform 0.08s, box-shadow 0.08s;
+      transition: transform 0.08s;
     }
 
     #train-click-btn:active {
       transform: scale(0.93);
-      box-shadow: 0 3px 10px rgba(238, 82, 83, 0.4);
     }
 
     .lobby-bottom {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
-      gap: 12px;
-      background: rgba(15, 23, 34, 0.9);
-      padding: 14px;
+      gap: 10px;
+      background: rgba(15, 23, 34, 0.92);
+      padding: 12px;
       border-radius: 16px;
       border: 1px solid rgba(255,255,255,0.12);
     }
@@ -159,7 +153,7 @@
     .upgrade-card {
       background: rgba(255,255,255,0.06);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 8px 12px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
@@ -167,13 +161,13 @@
     }
 
     .upgrade-title {
-      font-size: 14px;
+      font-size: 13px;
       font-weight: 700;
       color: #ecf0f1;
     }
 
     .upgrade-desc {
-      font-size: 12px;
+      font-size: 11px;
       color: #95a5a6;
     }
 
@@ -182,22 +176,16 @@
       color: #0b2e13;
       border: none;
       border-radius: 8px;
-      padding: 8px 12px;
+      padding: 8px 10px;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.08s;
     }
 
     .buy-btn:disabled {
       background: #576574;
       color: #c8d6e5;
-      cursor: not-allowed;
       opacity: 0.6;
-    }
-
-    .buy-btn:not(:disabled):active {
-      transform: scale(0.96);
     }
 
     #start-ride-btn {
@@ -205,20 +193,13 @@
       color: #fff;
       border: none;
       border-radius: 12px;
-      padding: 0 24px;
-      font-size: 18px;
+      padding: 12px 20px;
+      font-size: 16px;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 6px 18px rgba(16, 172, 132, 0.4);
       text-transform: uppercase;
-      letter-spacing: 0.5px;
     }
 
-    #start-ride-btn:active {
-      transform: scale(0.96);
-    }
-
-    /* ЗАЕЗД (HUD) */
     #ride-ui {
       display: none;
       flex-direction: column;
@@ -230,35 +211,33 @@
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 16px;
+      gap: 12px;
     }
 
     .speedometer {
       background: rgba(15, 23, 34, 0.88);
-      padding: 12px 18px;
+      padding: 10px 14px;
       border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.15);
-      min-width: 170px;
+      min-width: 130px;
     }
 
     .speedometer .label {
-      font-size: 12px;
+      font-size: 11px;
       color: #a4b0be;
       text-transform: uppercase;
     }
 
     .speedometer .speed-val {
-      font-size: 32px;
+      font-size: 26px;
       font-weight: 900;
       color: #ff6b6b;
-      line-height: 1.1;
     }
 
     .grip-panel {
       flex: 1;
-      max-width: 360px;
       background: rgba(15, 23, 34, 0.88);
-      padding: 12px 18px;
+      padding: 10px 14px;
       border-radius: 14px;
       border: 1px solid rgba(255,255,255,0.15);
     }
@@ -266,14 +245,14 @@
     .grip-header {
       display: flex;
       justify-content: space-between;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
-      margin-bottom: 8px;
+      margin-bottom: 6px;
     }
 
     .grip-bar-bg {
       width: 100%;
-      height: 18px;
+      height: 16px;
       background: #2f3542;
       border-radius: 10px;
       overflow: hidden;
@@ -285,21 +264,20 @@
       width: 100%;
       background: linear-gradient(90deg, #ff4757, #ffa502, #2ed573);
       border-radius: 8px;
-      transition: width 0.08s linear;
     }
 
     .ride-bottom-hint {
       text-align: center;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
 
     #hold-click-btn {
-      background: rgba(255, 71, 87, 0.9);
+      background: rgba(255, 71, 87, 0.95);
       border: 3px solid #fff;
       color: #fff;
-      font-size: 18px;
+      font-size: 17px;
       font-weight: 900;
-      padding: 14px 32px;
+      padding: 16px 30px;
       border-radius: 50px;
       cursor: pointer;
       box-shadow: 0 8px 25px rgba(255, 71, 87, 0.5);
@@ -309,12 +287,10 @@
       transform: scale(0.92);
     }
 
-    /* МОДАЛКА РЕЗУЛЬТАТА ЗАЕЗДА */
     #result-modal {
       position: absolute;
       inset: 0;
-      background: rgba(10, 15, 25, 0.82);
-      backdrop-filter: blur(5px);
+      background: rgba(10, 15, 25, 0.85);
       display: none;
       justify-content: center;
       align-items: center;
@@ -325,25 +301,24 @@
       background: #1e272e;
       border: 1px solid rgba(255,255,255,0.15);
       border-radius: 20px;
-      padding: 28px 36px;
+      padding: 24px 28px;
       text-align: center;
-      max-width: 400px;
+      max-width: 380px;
       width: 90%;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.6);
     }
 
     .modal-card h2 {
-      font-size: 26px;
+      font-size: 24px;
       color: #ff6b6b;
       margin-bottom: 10px;
     }
 
     .modal-stats {
-      margin: 18px 0;
+      margin: 16px 0;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .modal-stats span {
@@ -355,7 +330,7 @@
       background: #3498db;
       color: #fff;
       border: none;
-      padding: 14px 28px;
+      padding: 14px 24px;
       font-size: 16px;
       font-weight: 800;
       border-radius: 12px;
@@ -363,29 +338,25 @@
       width: 100%;
     }
 
-    /* Всплывающие цифры при клике */
     .floating-text {
       position: absolute;
       font-weight: 900;
-      font-size: 20px;
+      font-size: 19px;
       color: #f1c40f;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.7);
+      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
       pointer-events: none;
-      animation: floatUp 0.75s ease-out forwards;
+      animation: floatUp 0.7s ease-out forwards;
       z-index: 15;
     }
 
     @keyframes floatUp {
       0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-55px) scale(1.25); }
+      100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
     }
 
     @media (max-width: 680px) {
       .lobby-bottom {
         grid-template-columns: 1fr;
-      }
-      #start-ride-btn {
-        padding: 14px;
       }
       #game-container {
         border-radius: 0;
@@ -397,14 +368,12 @@
 <body>
 
 <div id="game-container">
-  <!-- Верхняя панель -->
   <div class="top-bar">
-    <div class="stat-badge">💪 Сила хватки: <span class="val" id="ui-strength">10</span></div>
-    <div class="stat-badge">🦴 Косточки: <span class="val" id="ui-coins">0</span></div>
+    <div class="stat-badge">💪 Хватка: <span class="val" id="ui-strength">10</span></div>
+    <div class="stat-badge">🦴 Кости: <span class="val" id="ui-coins">0</span></div>
     <div class="stat-badge">🏆 Рекорд: <span class="val" id="ui-record">0 км/ч</span></div>
   </div>
 
-  <!-- Векторная сцена -->
   <div id="scene-wrapper">
     <svg id="game-svg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice">
       <defs>
@@ -418,7 +387,7 @@
       <rect width="900" height="400" fill="url(#sky-grad)"/>
 
       <!-- Облака -->
-      <g id="clouds-layer" fill="#ffffff" opacity="0.8">
+      <g id="clouds-layer" fill="#ffffff" opacity="0.85">
         <g class="cloud" data-x="150" data-speed="0.15">
           <circle cx="0" cy="80" r="26"/><circle cx="28" cy="74" r="34"/><circle cx="62" cy="82" r="24"/>
         </g>
@@ -430,7 +399,22 @@
         </g>
       </g>
 
-      <!-- Столбы ЛЭП (двигаются в JS) -->
+      <!-- Столбы ЛЭП -->
       <g id="poles-layer"></g>
 
-      <!-- Земля и ж/д полотно -->
+      <!-- Земля и ж/д насыпь -->
+      <rect x="0" y="380" width="900" height="120" fill="#2ecc71"/>
+      <polygon points="0,395 900,395 900,445 0,445" fill="#7f8c8d"/>
+      <rect x="0" y="392" width="900" height="6" fill="#bdc3c7"/>
+      <g id="sleepers-layer"></g>
+
+      <!-- Поезд САПСАН -->
+      <g id="train-group" transform="translate(80, 275)">
+        <path d="M 0,115 L 0,35 Q 0,10 30,10 L 580,10 Q 670,10 730,85 Q 745,105 720,115 Z" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="2"/>
+        <path d="M 0,68 L 712,68 L 725,85 L 0,85 Z" fill="#e74c3c"/>
+        <rect x="0" y="85" width="725" height="6" fill="#2980b9"/>
+        <path d="M 610,18 Q 665,22 702,64 L 610,64 Z" fill="#2c3e50"/>
+        <g fill="#2c3e50">
+          <rect x="40" y="28" width="55" height="28" rx="6"/>
+          <rect x="115" y="28" width="55" height="28" rx="6"/>
+          <rect x="190" y="28" width="55" height="28" rx="6"/>
