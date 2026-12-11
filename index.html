@@ -1,420 +1,134 @@
 <!DOCTYPE html>
 <html lang="ru">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Мопс на Сапсане — Кликер</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-      font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-    }
-
-    body {
-      background: #141e30;
-      color: #ffffff;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      min-height: 100vh;
-      overflow: hidden;
-    }
-
-    #game-container {
-      width: 100%;
-      max-width: 900px;
-      height: 100vh;
-      max-height: 560px;
-      background: #1e2a38;
-      border-radius: 16px;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.5);
-      position: relative;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .top-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 10px 14px;
-      background: rgba(15, 23, 34, 0.9);
-      z-index: 10;
-      border-bottom: 1px solid rgba(255,255,255,0.1);
-      gap: 6px;
-    }
-
-    .stat-badge {
-      display: flex;
-      align-items: center;
-      gap: 6px;
-      background: rgba(255,255,255,0.08);
-      padding: 6px 10px;
-      border-radius: 16px;
-      font-weight: 700;
-      font-size: 13px;
-    }
-
-    .stat-badge span.val {
-      color: #f1c40f;
-      font-size: 15px;
-    }
-
-    #scene-wrapper {
-      position: relative;
-      flex: 1;
-      width: 100%;
-      overflow: hidden;
-    }
-
-    svg#game-svg {
-      width: 100%;
-      height: 100%;
-      display: block;
-    }
-
-    .overlay-ui {
-      position: absolute;
-      inset: 0;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      padding: 16px;
-      pointer-events: none;
-      z-index: 5;
-    }
-
-    .pointer-auto {
-      pointer-events: auto;
-    }
-
-    #lobby-ui {
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
-    }
-
-    .lobby-header {
-      text-align: center;
-      text-shadow: 0 3px 10px rgba(0,0,0,0.7);
-    }
-
-    .lobby-header h1 {
-      font-size: 24px;
-      color: #fff;
-    }
-
-    .lobby-header p {
-      font-size: 13px;
-      color: #d0e1f9;
-      margin-top: 4px;
-    }
-
-    .lobby-center {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 10px;
-    }
-
-    #train-click-btn {
-      background: linear-gradient(135deg, #ff9f43, #ee5253);
-      border: none;
-      color: white;
-      font-size: 18px;
-      font-weight: 800;
-      padding: 14px 28px;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(238, 82, 83, 0.45);
-      transition: transform 0.08s;
-    }
-
-    #train-click-btn:active {
-      transform: scale(0.93);
-    }
-
-    .lobby-bottom {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      background: rgba(15, 23, 34, 0.92);
-      padding: 12px;
-      border-radius: 16px;
-      border: 1px solid rgba(255,255,255,0.12);
-    }
-
-    .upgrade-card {
-      background: rgba(255,255,255,0.06);
-      border-radius: 12px;
-      padding: 8px 12px;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 6px;
-    }
-
-    .upgrade-title {
-      font-size: 13px;
-      font-weight: 700;
-      color: #ecf0f1;
-    }
-
-    .upgrade-desc {
-      font-size: 11px;
-      color: #95a5a6;
-    }
-
-    .buy-btn {
-      background: #2ecc71;
-      color: #0b2e13;
-      border: none;
-      border-radius: 8px;
-      padding: 8px 10px;
-      font-weight: 800;
-      font-size: 12px;
-      cursor: pointer;
-    }
-
-    .buy-btn:disabled {
-      background: #576574;
-      color: #c8d6e5;
-      opacity: 0.6;
-    }
-
-    #start-ride-btn {
-      background: linear-gradient(135deg, #1dd1a1, #10ac84);
-      color: #fff;
-      border: none;
-      border-radius: 12px;
-      padding: 12px 20px;
-      font-size: 16px;
-      font-weight: 900;
-      cursor: pointer;
-      text-transform: uppercase;
-    }
-
-    #ride-ui {
-      display: none;
-      flex-direction: column;
-      justify-content: space-between;
-      height: 100%;
-    }
-
-    .ride-top-hud {
-      display: flex;
-      justify-content: space-between;
-      align-items: flex-start;
-      gap: 12px;
-    }
-
-    .speedometer {
-      background: rgba(15, 23, 34, 0.88);
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.15);
-      min-width: 130px;
-    }
-
-    .speedometer .label {
-      font-size: 11px;
-      color: #a4b0be;
-      text-transform: uppercase;
-    }
-
-    .speedometer .speed-val {
-      font-size: 26px;
-      font-weight: 900;
-      color: #ff6b6b;
-    }
-
-    .grip-panel {
-      flex: 1;
-      background: rgba(15, 23, 34, 0.88);
-      padding: 10px 14px;
-      border-radius: 14px;
-      border: 1px solid rgba(255,255,255,0.15);
-    }
-
-    .grip-header {
-      display: flex;
-      justify-content: space-between;
-      font-size: 12px;
-      font-weight: 700;
-      margin-bottom: 6px;
-    }
-
-    .grip-bar-bg {
-      width: 100%;
-      height: 16px;
-      background: #2f3542;
-      border-radius: 10px;
-      overflow: hidden;
-      padding: 2px;
-    }
-
-    .grip-bar-fill {
-      height: 100%;
-      width: 100%;
-      background: linear-gradient(90deg, #ff4757, #ffa502, #2ed573);
-      border-radius: 8px;
-    }
-
-    .ride-bottom-hint {
-      text-align: center;
-      margin-bottom: 12px;
-    }
-
-    #hold-click-btn {
-      background: rgba(255, 71, 87, 0.95);
-      border: 3px solid #fff;
-      color: #fff;
-      font-size: 17px;
-      font-weight: 900;
-      padding: 16px 30px;
-      border-radius: 50px;
-      cursor: pointer;
-      box-shadow: 0 8px 25px rgba(255, 71, 87, 0.5);
-    }
-
-    #hold-click-btn:active {
-      transform: scale(0.92);
-    }
-
-    #result-modal {
-      position: absolute;
-      inset: 0;
-      background: rgba(10, 15, 25, 0.85);
-      display: none;
-      justify-content: center;
-      align-items: center;
-      z-index: 20;
-    }
-
-    .modal-card {
-      background: #1e272e;
-      border: 1px solid rgba(255,255,255,0.15);
-      border-radius: 20px;
-      padding: 24px 28px;
-      text-align: center;
-      max-width: 380px;
-      width: 90%;
-    }
-
-    .modal-card h2 {
-      font-size: 24px;
-      color: #ff6b6b;
-      margin-bottom: 10px;
-    }
-
-    .modal-stats {
-      margin: 16px 0;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      font-size: 15px;
-    }
-
-    .modal-stats span {
-      color: #f1c40f;
-      font-weight: 800;
-    }
-
-    #back-lobby-btn {
-      background: #3498db;
-      color: #fff;
-      border: none;
-      padding: 14px 24px;
-      font-size: 16px;
-      font-weight: 800;
-      border-radius: 12px;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .floating-text {
-      position: absolute;
-      font-weight: 900;
-      font-size: 19px;
-      color: #f1c40f;
-      text-shadow: 0 2px 6px rgba(0,0,0,0.8);
-      pointer-events: none;
-      animation: floatUp 0.7s ease-out forwards;
-      z-index: 15;
-    }
-
-    @keyframes floatUp {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-50px) scale(1.2); }
-    }
-
-    @media (max-width: 680px) {
-      .lobby-bottom {
-        grid-template-columns: 1fr;
-      }
-      #game-container {
-        border-radius: 0;
-        max-height: 100vh;
-      }
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Мопс на Сапсане</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;user-select:none;-webkit-user-select:none;font-family:sans-serif}
+body{background:#141e30;color:#fff;display:flex;justify-content:center;align-items:center;min-height:100vh;overflow:hidden}
+#game{width:100%;max-width:900px;height:100vh;max-height:560px;background:#1e2a38;position:relative;overflow:hidden;display:flex;flex-direction:column}
+.top{display:flex;justify-content:space-between;padding:10px;background:rgba(15,23,34,.92);z-index:10;gap:6px}
+.badge{background:rgba(255,255,255,.08);padding:6px 10px;border-radius:14px;font-weight:700;font-size:13px}
+.badge span{color:#f1c40f;font-size:15px}
+#scene{position:relative;flex:1;width:100%;overflow:hidden}
+svg{width:100%;height:100%;display:block}
+.ui{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;padding:14px;pointer-events:none;z-index:5}
+.auto{pointer-events:auto}
+#lobby,#ride{display:flex;flex-direction:column;justify-content:space-between;height:100%}
+#ride{display:none}
+.hdr{text-align:center;text-shadow:0 2px 8px rgba(0,0,0,.8)}
+.hdr h1{font-size:22px}
+.hdr p{font-size:12px;color:#d0e1f9;margin-top:3px}
+.center{display:flex;justify-content:center}
+#btn-train{background:linear-gradient(135deg,#ff9f43,#ee5253);border:none;color:#fff;font-size:17px;font-weight:800;padding:14px 26px;border-radius:50px;box-shadow:0 6px 18px rgba(238,82,83,.5)}
+#btn-train:active,#btn-hold:active{transform:scale(.92)}
+.bottom{display:grid;grid-template-columns:1fr;gap:8px;background:rgba(15,23,34,.92);padding:10px;border-radius:14px}
+.card{background:rgba(255,255,255,.07);border-radius:10px;padding:8px 10px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.t1{font-size:13px;font-weight:700}
+.t2{font-size:11px;color:#95a5a6}
+.buy{background:#2ecc71;color:#0b2e13;border:none;border-radius:8px;padding:8px 12px;font-weight:800;font-size:12px}
+.buy:disabled{background:#576574;color:#c8d6e5;opacity:.6}
+#btn-go{background:linear-gradient(135deg,#1dd1a1,#10ac84);color:#fff;border:none;border-radius:10px;padding:12px;font-size:16px;font-weight:900}
+.hud{display:flex;justify-content:space-between;gap:10px}
+.box{background:rgba(15,23,34,.88);padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.15)}
+.spd{min-width:115px}
+.lbl{font-size:10px;color:#a4b0be;text-transform:uppercase}
+#v-spd{font-size:24px;font-weight:900;color:#ff6b6b}
+.bar-wrap{flex:1}
+.bar-hdr{display:flex;justify-content:space-between;font-size:12px;font-weight:700;margin-bottom:6px}
+.bar-bg{width:100%;height:14px;background:#2f3542;border-radius:8px;overflow:hidden;padding:2px}
+#v-bar{height:100%;width:100%;background:linear-gradient(90deg,#ff4757,#ffa502,#2ed573);border-radius:6px}
+.hint{text-align:center;margin-bottom:10px}
+#btn-hold{background:rgba(255,71,87,.95);border:3px solid #fff;color:#fff;font-size:16px;font-weight:900;padding:15px 28px;border-radius:50px}
+#modal{position:absolute;inset:0;background:rgba(10,15,25,.86);display:none;justify-content:center;align-items:center;z-index:20}
+.mcard{background:#1e272e;border:1px solid rgba(255,255,255,.15);border-radius:18px;padding:22px;text-align:center;width:88%;max-width:360px}
+.mcard h2{font-size:21px;color:#ff6b6b;margin-bottom:8px}
+.mstats{margin:14px 0;display:flex;flex-direction:column;gap:6px;font-size:14px}
+.mstats span{color:#f1c40f;font-weight:800}
+#btn-back{background:#3498db;color:#fff;border:none;padding:13px;font-size:15px;font-weight:800;border-radius:10px;width:100%}
+.flt{position:absolute;font-weight:900;font-size:18px;text-shadow:0 2px 5px rgba(0,0,0,.8);pointer-events:none;animation:up .7s ease-out forwards;z-index:15}
+@keyframes up{0%{opacity:1;transform:translateY(0)}100%{opacity:0;transform:translateY(-45px)}}
+</style>
 </head>
 <body>
-
-<div id="game-container">
-  <div class="top-bar">
-    <div class="stat-badge">💪 Хватка: <span class="val" id="ui-strength">10</span></div>
-    <div class="stat-badge">🦴 Кости: <span class="val" id="ui-coins">0</span></div>
-    <div class="stat-badge">🏆 Рекорд: <span class="val" id="ui-record">0 км/ч</span></div>
+<div id="game">
+  <div class="top">
+    <div class="badge">💪 Хватка: <span id="u-str">10</span></div>
+    <div class="badge">🦴 Кости: <span id="u-cns">0</span></div>
+    <div class="badge">🏆 Рекорд: <span id="u-rec">0 км/ч</span></div>
   </div>
-
-  <div id="scene-wrapper">
-    <svg id="game-svg" viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice">
-      <defs>
-        <linearGradient id="sky-grad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stop-color="#54a0ff"/>
-          <stop offset="100%" stop-color="#c8d6e5"/>
-        </linearGradient>
-      </defs>
-
-      <!-- Небо -->
-      <rect width="900" height="400" fill="url(#sky-grad)"/>
-
-      <!-- Облака -->
-      <g id="clouds-layer" fill="#ffffff" opacity="0.85">
-        <g class="cloud" data-x="150" data-speed="0.15">
-          <circle cx="0" cy="80" r="26"/><circle cx="28" cy="74" r="34"/><circle cx="62" cy="82" r="24"/>
-        </g>
-        <g class="cloud" data-x="550" data-speed="0.1">
-          <circle cx="0" cy="130" r="20"/><circle cx="22" cy="124" r="28"/><circle cx="50" cy="130" r="20"/>
-        </g>
-        <g class="cloud" data-x="820" data-speed="0.18">
-          <circle cx="0" cy="65" r="22"/><circle cx="25" cy="60" r="30"/><circle cx="55" cy="66" r="22"/>
-        </g>
+  <div id="scene">
+    <svg viewBox="0 0 900 500" preserveAspectRatio="xMidYMid slice">
+      <defs><linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#54a0ff"/><stop offset="100%" stop-color="#c8d6e5"/></linearGradient></defs>
+      <rect width="900" height="400" fill="url(#sky)"/>
+      <g fill="#fff" opacity=".85">
+        <g class="cld" data-x="150" data-s=".15"><circle cx="0" cy="80" r="26"/><circle cx="28" cy="74" r="34"/><circle cx="62" cy="82" r="24"/></g>
+        <g class="cld" data-x="550" data-s=".1"><circle cx="0" cy="130" r="20"/><circle cx="22" cy="124" r="28"/><circle cx="50" cy="130" r="20"/></g>
       </g>
-
-      <!-- Столбы ЛЭП -->
-      <g id="poles-layer"></g>
-
-      <!-- Земля и ж/д насыпь -->
+      <g id="poles"></g>
       <rect x="0" y="380" width="900" height="120" fill="#2ecc71"/>
       <polygon points="0,395 900,395 900,445 0,445" fill="#7f8c8d"/>
       <rect x="0" y="392" width="900" height="6" fill="#bdc3c7"/>
-      <g id="sleepers-layer"></g>
-
-      <!-- Поезд САПСАН -->
-      <g id="train-group" transform="translate(80, 275)">
-        <path d="M 0,115 L 0,35 Q 0,10 30,10 L 580,10 Q 670,10 730,85 Q 745,105 720,115 Z" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="2"/>
-        <path d="M 0,68 L 712,68 L 725,85 L 0,85 Z" fill="#e74c3c"/>
+      <g id="sleepers"></g>
+      <g id="train" transform="translate(80,275)">
+        <path d="M0,115 L0,35 Q0,10 30,10 L580,10 Q670,10 730,85 Q745,105 720,115 Z" fill="#ecf0f1" stroke="#bdc3c7" stroke-width="2"/>
+        <path d="M0,68 L712,68 L725,85 L0,85 Z" fill="#e74c3c"/>
         <rect x="0" y="85" width="725" height="6" fill="#2980b9"/>
-        <path d="M 610,18 Q 665,22 702,64 L 610,64 Z" fill="#2c3e50"/>
+        <path d="M610,18 Q665,22 702,64 L610,64 Z" fill="#2c3e50"/>
         <g fill="#2c3e50">
-          <rect x="40" y="28" width="55" height="28" rx="6"/>
-          <rect x="115" y="28" width="55" height="28" rx="6"/>
-          <rect x="190" y="28" width="55" height="28" rx="6"/>
+          <rect x="40" y="28" width="55" height="28" rx="6"/><rect x="115" y="28" width="55" height="28" rx="6"/>
+          <rect x="190" y="28" width="55" height="28" rx="6"/><rect x="265" y="28" width="55" height="28" rx="6"/>
+          <rect x="340" y="28" width="55" height="28" rx="6"/><rect x="415" y="28" width="55" height="28" rx="6"/>
+        </g>
+        <circle cx="90" cy="118" r="14" fill="#2c3e50"/><circle cx="140" cy="118" r="14" fill="#2c3e50"/>
+        <circle cx="560" cy="118" r="14" fill="#2c3e50"/><circle cx="610" cy="118" r="14" fill="#2c3e50"/>
+      </g>
+      <g id="pug" transform="translate(460,240)">
+        <path d="M-32,12 Q-46,0 -38,-8 Q-30,-12 -28,4" fill="none" stroke="#c19a6b" stroke-width="6" stroke-linecap="round"/>
+        <ellipse cx="-10" cy="14" rx="28" ry="18" fill="#d2b48c" stroke="#8b5a2b" stroke-width="2"/>
+        <rect x="6" y="24" width="22" height="9" rx="4" fill="#c19a6b" stroke="#8b5a2b" stroke-width="2"/>
+        <rect x="-34" y="24" width="18" height="9" rx="4" fill="#c19a6b" stroke="#8b5a2b" stroke-width="2"/>
+        <circle cx="20" cy="6" r="16" fill="#d2b48c" stroke="#8b5a2b" stroke-width="2"/>
+        <ellipse cx="28" cy="10" rx="9" ry="8" fill="#2f3640"/>
+        <polygon points="10,-6 2,8 16,4" fill="#2f3640"/><polygon points="26,-8 36,4 22,4" fill="#2f3640"/>
+        <circle cx="28" cy="4" r="4" fill="#fff"/><circle cx="29" cy="4" r="2" fill="#000"/>
+        <circle id="mouth" cx="30" cy="14" r="4" fill="#ff4757" visibility="hidden"/>
+      </g>
+    </svg>
+    <div class="ui">
+      <div id="lobby">
+        <div class="hdr"><h1>🐶 МОПС НА САПСАНЕ</h1><p>Качай лапы и не упади с крыши на скорости!</p></div>
+        <div class="center"><button id="btn-train" class="auto">💪 ТРЕНИРОВАТЬ ХВАТКУ</button></div>
+        <div class="bottom auto">
+          <div class="card"><div><div class="t1">🐾 Тренировка (+<span id="p-clk">1</span>/клик)</div><div class="t2">Сила за каждый тап</div></div><button class="buy" id="b-clk">15 🦴</button></div>
+          <div class="card"><div><div class="t1">🥩 Протеин (+<span id="p-aut">1</span>/сек)</div><div class="t2">Пассивный рост силы</div></div><button class="buy" id="b-aut">30 🦴</button></div>
+          <button id="btn-go">🚀 ПОЕХАЛИ!</button>
+        </div>
+      </div>
+      <div id="ride">
+        <div class="hud">
+          <div class="box spd"><div class="lbl">Скорость</div><div id="v-spd">0 км/ч</div></div>
+          <div class="box bar-wrap"><div class="bar-hdr"><span>Хватка лап</span><span id="v-pct">100%</span></div><div class="bar-bg"><div id="v-bar"></div></div></div>
+        </div>
+        <div class="hint"><button id="btn-hold" class="auto">✊ ДЕРЖАТЬСЯ! (ЖМИ БЫСТРЕЕ)</button></div>
+      </div>
+    </div>
+    <div id="modal">
+      <div class="mcard auto">
+        <h2>💥 МОПС УПАЛ С САПСАНА!</h2>
+        <p style="font-size:13px;color:#ced6e0">Хватка не выдержала ветра и мопса сдуло с крыши.</p>
+        <div class="mstats"><div>Скорость при падении: <span id="r-spd">0 км/ч</span></div><div>Заработано косточек: <span id="r-cns">+0 🦴</span></div></div>
+        <button id="btn-back">В ЛОББИ (КАЧАТЬ ЛАПЫ)</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+const mem={},st={get(k,d){try{const v=localStorage.getItem(k);return v!==null?Number(v):(mem[k]??d)}catch(e){return mem[k]??d}},set(k,v){mem[k]=v;try{localStorage.setItem(k,String(v))}catch(e){}}};
+let str=st.get('s',10),cns=st.get('c',0),rec=st.get('r',0),cp=st.get('cp',1),ap=st.get('ap',0),cc=st.get('cc',15),ac=st.get('ac',30);
+let ride=false,fall=false,fx=0,fy=0,fvx=0,fvy=0,fr=0,spd=0,grip=10,maxG=10;
+const $=id=>document.getElementById(id),pug=$('pug'),trn=$('train'),mth=$('mouth');
+const poles=[],slp=[];
+for(let i=0;i<4;i++){const g=document.createElementNS('http://w3.org');g.innerHTML='<rect x="0" y="180" width="8" height="205" fill="#576574"/><rect x="-14" y="190" width="36" height="5" fill="#576574"/>';$('poles').appendChild(g);poles.push({e:g,x:i*260})}
+for(let i=0;i<24;i++){const r=document.createElementNS('http://w3.org');r.setAttribute('y','398');r.setAttribute('width','18');r.setAttribute('height','6');r.setAttribute('fill','#34495e');$('sleepers').appendChild(r);slp.push({e:r,x:i*40})}
